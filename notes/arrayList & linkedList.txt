@@ -1,0 +1,23 @@
+Both arrayList and linkedList implement list interface
+
+ArrayList -> uses a dynamically resizable arrayList
+supports fast index-based access
+when capacity insufficient it creates a larger array and copies data
+inserting or deleting data in middle requires shifting 
+
+LinkedList -> uses a doubly linked list having prev and next pointers
+does not require shifting while inserting or deleting data
+accessing data requires traversing
+
+backing array sets the capacity
+list.trimToSize()-> reduces capacity to current size
+ensureCapacity(n) → Ensures capacity is at least n
+
+linked list stores refrence to both head and tail node 
+
+LinkedList requires additional memory for previous and next references in every node.
+
+
+
+ArrayList generally has better cache locality because elements are stored contiguously in its backing array. This often makes iteration faster in practice.
+

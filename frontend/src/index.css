@@ -1,0 +1,234 @@
+/* =========================================================================
+   ShopHub — design tokens & global reset
+   Palette is taken from the reference auth screens:
+     - brown  #A2592F / #A05A2C  (warm brand brown)
+     - orange #E9A23B             (accent / buttons)
+     - cream  #F7F5F0             (card backgrounds)
+     - ink    #242424             (text)
+     - muted  #77736C             (secondary text)
+   ========================================================================= */
+
+:root {
+  --sh-brown: #a2592f;
+  --sh-brown-soft: #b86a3a;
+  --sh-orange: #e9a23b;
+  --sh-cream: #f7f5f0;
+  --sh-cream-2: #f0ebe0;
+  --sh-card: #ffffff;
+  --sh-text: #242424;
+  --sh-muted: #77736c;
+  --sh-border: #e7e2d8;
+  --sh-shadow: 0 20px 50px -20px rgba(36, 36, 36, 0.35);
+
+  --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--sh-text);
+  background: var(--sh-cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---- Bootstrap overrides ------------------------------------------------- */
+
+.btn-primary {
+  background: var(--sh-brown);
+  border-color: var(--sh-brown);
+  color: #fff;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.btn-primary:hover {
+  background: var(--sh-brown-soft);
+  border-color: var(--sh-brown-soft);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sh-orange);
+  box-shadow: 0 0 0 0.15rem rgba(233, 162, 59, 0.2);
+}
+
+/* ---- Auth shell --------------------------------------------------------- */
+
+.auth-shell {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: var(--sh-cream);
+}
+
+.auth-shell.auth-shell-register {
+  background: var(--sh-brown);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 980px;
+  background: var(--sh-card);
+  border-radius: 18px;
+  box-shadow: var(--sh-shadow);
+  overflow: hidden;
+}
+
+/* Split layout (login): form left, photo right */
+.auth-card-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 560px;
+}
+
+.auth-card-body {
+  padding: 2.6rem 2.4rem;
+}
+
+.auth-card-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-card-body-cream {
+  background: var(--sh-cream);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px -24px rgba(36, 36, 36, 0.45);
+  position: relative;
+  z-index: 1;
+}
+
+.auth-card-photo {
+  position: relative;
+  background: #e2d6c4;
+}
+.auth-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.auth-card-centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-card-centered .auth-card-body-cream {
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+}
+
+.auth-title {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--sh-text);
+  margin: 0;
+}
+.auth-subtitle {
+  color: var(--sh-muted);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* ---- Auth inputs -------------------------------------------------------- */
+
+.auth-input-group {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--sh-border);
+  background: var(--sh-cream);
+  transition: border-color 0.15s ease;
+}
+.auth-input-group:focus-within {
+  border-color: var(--sh-orange);
+}
+
+.auth-input {
+  border: none;
+  background: transparent;
+  color: var(--sh-text);
+  padding: 0.85rem 1rem;
+  font-size: 0.95rem;
+}
+.auth-input::placeholder {
+  color: var(--sh-muted);
+  opacity: 1;
+}
+.auth-input:focus {
+  box-shadow: none;
+}
+
+.auth-input-icon {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  color: var(--sh-muted);
+}
+
+.auth-input-toggle {
+  cursor: pointer;
+}
+
+/* ---- Divider ------------------------------------------------------------ */
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.5rem 0 1rem;
+  color: var(--sh-muted);
+  font-size: 0.85rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--sh-border);
+}
+.auth-divider span {
+  padding: 0 1rem;
+  white-space: nowrap;
+}
+
+/* ---- Register background marks ------------------------------------------ */
+
+.auth-card-body-cream .bg-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---- Responsive --------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .auth-card-split {
+    grid-template-columns: 1fr;
+  }
+  .auth-card-photo {
+    height: 220px;
+  }
+  .auth-card-body {
+    padding: 2rem 1.4rem;
+  }
+}

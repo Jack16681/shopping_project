@@ -1,0 +1,16 @@
+An Iterator is used to traverse elements of a collection one by one.
+
+A Fail-Fast iterator detects structural modifications to a collection while iteration is in progress (except through the iterator's own permitted modification methods).
+
+It generally throws a ConcurrentModificationException.
+
+Fail-Safe Iterator
+The term "Fail-Safe" is commonly used in interviews and tutorials, although it isn't an official Java iterator category.
+
+Such iterators work with a snapshot or weakly consistent view of the collection, depending on the implementation.
+
+iterator.remove() is a permitted modification operation. The iterator updates its internal expected modification count after removing the element, so it doesn't trigger the fail-fast check.
+
+iterator.remove() is a permitted modification operation. The iterator updates its internal expected modification count after removing the element, so it doesn't trigger the fail-fast check.
+
+Note: Fail-fast checks are best-effort and generally happen during iterator operations such as next(), not necessarily immediately when the map changes.

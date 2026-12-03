@@ -1,0 +1,44 @@
+services:
+#   frontend:
+#     image: node:22-alpine
+#     working_dir: /app
+#     ports: 
+#       - "3000:5173"
+#     volumes: 
+#       - ./frontend:/app
+#     # command: sh -c "npm create vite@latest . -- --template react && npm install && npm run dev -- --host 0.0.0.0"
+#     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+#     stdin_open: true
+#     tty: true
+
+
+
+  # java_backend:
+  #   image: maven:3.9-eclipse-temurin-21
+  #   working_dir: /app
+  #   ports:
+  #     - "8080:8080"
+  #   volumes:
+  #     - ./java_backend:/app
+  #     - backend_maven_cache:/root/.m2
+  #   # command: tail -f /dev/null
+  #   command: mvn spring-boot:run
+
+
+  mongo:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    volumes:
+      - mongodb_data:/data/db
+
+
+
+volumes:
+  # backend_maven_cache:
+  mongodb_data:
+
+

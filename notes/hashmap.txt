@@ -1,0 +1,74 @@
+Hashmap is java collection framework implementation of Map interface
+employees.put(101, "Rahul");
+employees.get(101)
+keys must be unique one null key is allowed 
+multiple null and duplicate values allowed
+lookup and insertion time is O(1)
+due to resizing insertion not always O(1)
+
+WORKING
+Internally hashmap uses an array of buckets to store data
+Hashmap uses hashing to know where each key be stored in array of buckets
+index=(capacity-1)&hash
+if one or more keys have the same index it checks with equals along with hash check if different then the key is stored in the same bucket as linked list where the tail of the first node points to next node in bucket
+if a bucket contains large number of nodes or keys java converts it into red-black tree for ease of searching and finding the key value
+
+
+to get value from key in hashmap java calculates the hash from key and get bucket index
+after reaching the index it checks the key using equals and travels in the lonked list until it finds the key and then returns the value
+
+== compares object reference
+equals() compares logical equality
+
+How does HashMap work internally in Java?
+
+HashMap internally uses an array of buckets to store key-value pairs. Each entry is represented by a Node object containing the hash, key, value and a reference to the next node.
+
+When we insert a key-value pair using put(), HashMap first calculates the key's hash code and applies a hash-spreading function. It then calculates the bucket index using:
+index = (n - 1) & hash;
+
+
+Here, n represents the capacity of the internal array.
+
+If the bucket is empty, the new Node is stored directly.
+
+If a collision occurs, HashMap compares the hash and key equality. If the key already exists, its value is updated. Otherwise, a new Node is added to the bucket's linked list.
+
+In Java 8, when a bucket becomes heavily populated, the linked list can be converted into a red-black tree to improve lookup performance.
+
+During retrieval using get(), HashMap calculates the hash and bucket index, then compares keys to locate and return the corresponding value.
+
+initial table capacity is 16 and it increases in the power of 2 
+
+Power-of-two capacity allows HashMap to calculate bucket indexes efficiently using bitwise AND and helps maintain good bucket distribution when combined with hash spreading.
+
+hashtable dont allow null key or values
+similarly concurrent hashmap dont allow null keys or values 
+
+hashmap dont provide syncronization as with hashtable
+hashtable thread syncronization can reduce performance
+
+Concurrent hashmap are thread safe
+
+
+"ConcurrentHashMap provides better concurrency than Hashtable because it uses CAS operations and fine-grained synchronization rather than locking the entire map.
+
+This allows multiple threads to perform operations concurrently, particularly when they access different buckets.
+
+In contrast, Hashtable uses a single object-level lock, so other threads must wait for the current thread to release the lock, even if they are accessing different keys."
+
+That's a strong interview answer.
+
+
+Treemap stored data in sorted order of keys 
+internally it uses red black tree 
+duplicate keys are not allowed in treeset 
+natural order treemap dont allow null keys null values are allowed 
+
+
+
+If two objects are equal according to equals(), they MUST have the same hash code.
+If two objects have the same hash code, they do NOT necessarily have to be equal.
+
+
+

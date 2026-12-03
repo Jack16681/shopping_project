@@ -1,0 +1,25 @@
+data
+
+{
+  "email": "user@example.com",
+  "username": "user@123",
+  "password": "StrongPass123!"
+}
+
+{
+  "email": "user223@example.com",
+  "username": "user@223",
+  "password": "StrongPass123!"
+}
+
+{
+  "email": "user323@gmail.com",
+  "username": "user@323",
+  "password": "StrongPass123!"
+}
+
+{
+  "email": "user423@gmail.com",
+  "password": "StrongPass123!",
+  "username": "user@423"
+}

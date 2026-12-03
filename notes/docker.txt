@@ -1,0 +1,1 @@
+bearer token vulnerablity -> It occurs when an attacker gains access to a bearer token and can use it to authenticate as a legitimate user
