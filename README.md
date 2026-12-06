@@ -31,9 +31,20 @@ The project focuses on building a clean user interface, reusable components, and
 2. Product Listing
 3. Category
 4. Product Details
-5. Shopping Cart
-6. Login / Register
-7. Order Confirmation
+5. Shopping Cart and Wishlist
+6. Search and Category Browsing
+7. Login / Register
+8. Checkout and Order Confirmation
+
+The storefront loads its catalog from `GET /api/v1/products/browse` in pages of up to
+60 items, with server-side category, brand, price, search, and sort filters. The response
+includes product items, available categories and brands, and pagination metadata on
+initial catalog and filter requests. The frontend retains the facets and caches totals for
+each filter set while navigating pages; changing filters refreshes the total once for the
+new result set. Subsequent page requests omit metadata already held by the frontend.
+Product details load from `GET /api/v1/products/{id}`. The cart and wishlist are still
+browser-persisted, and checkout remains a demo flow with a `WELCOME10` coupon: it does
+not collect payment or create a backend order.
 
 ## 🎯 Project Objectives
 
