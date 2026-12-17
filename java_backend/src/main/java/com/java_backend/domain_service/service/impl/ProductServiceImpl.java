@@ -1,5 +1,6 @@
 package com.java_backend.domain_service.service.impl;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -27,7 +28,7 @@ public class ProductServiceImpl implements ProductService {
     private final MongoTemplate mongoTemplate;
     
     @Override
-    public List<ProductResponse> getAllProducts(String category, String brand, Double minPrice, Double maxPrice) {
+    public List<ProductResponse> getAllProducts(String category, String brand, BigDecimal minPrice, BigDecimal maxPrice) {
         if(productRepository == null) {
             throw new IllegalStateException("ProductRepository is not initialized");
         }
@@ -45,13 +46,13 @@ public class ProductServiceImpl implements ProductService {
         }
         if(minPrice != null) {
             return productRepository.findAll().stream()
-                    .filter(product -> product.getPrice() >= minPrice && product.getPrice() <= maxPrice)
+                    .filter(product -> product.getPrice().compareTo(minPrice) >= 0 && product.getPrice().compareTo(maxPrice) <= 0)
                     .map(product -> modelMapper.map(product, ProductResponse.class))
                     .toList();
         }
         if(maxPrice != null) {
             return productRepository.findAll().stream()
-                    .filter(product -> product.getPrice() <= maxPrice)
+                    .filter(product -> product.getPrice().compareTo(maxPrice) <= 0)
                     .map(product -> modelMapper.map(product, ProductResponse.class))
                     .toList();
         }
@@ -59,7 +60,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductPageResponse browseProducts(String category, String brand, Double minPrice, Double maxPrice,
+    public ProductPageResponse browseProducts(String category, String brand, BigDecimal minPrice, BigDecimal maxPrice,
                                               String query, String sort, int page, int size,
                                               boolean includeTotal, boolean includeFacets) {
         List<Criteria> filters = new java.util.ArrayList<>();

@@ -9,6 +9,7 @@ import {
 import { AuthProvider } from './context/AuthContext'
 import { StoreProvider } from './context/StoreContext'
 import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
 import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import Terms from './pages/Terms'
@@ -46,7 +47,11 @@ export default function AppRoutes() {
                 <Route path="checkout" element={<Checkout />} />
                 <Route path="cart" element={<Cart />} />
                 <Route path="order-confirmation/:orderId" element={<OrderConfirmation />} />
+                <Route path="orders" element={<Dashboard />} />
               </Route>
+            </Route>
+            <Route element={<ProtectedRoute />}>
+              <Route path="dashboard" element={<Navigate to="/orders" replace />} />
             </Route>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />

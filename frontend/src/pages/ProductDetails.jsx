@@ -13,7 +13,10 @@ import { Breadcrumbs, ProductGrid, ProductImage } from '../components/Storefront
 
 export default function ProductDetails() {
   const { productId } = useParams()
-  const { products, productsLoading, cacheProduct, addToCart, isWishlisted, toggleWishlist } = useStore()
+  const {
+    products, productsLoading, cacheProduct, addToCart, isWishlisted, toggleWishlist,
+    savedStateLoading,
+  } = useStore()
   const [requestState, setRequestState] = useState({ key: '', loading: true, product: null, error: '' })
   const [retryKey, setRetryKey] = useState(0)
   const [quantity, setQuantity] = useState(1)
@@ -108,10 +111,23 @@ export default function ProductDetails() {
               <span>{quantity}</span>
               <button type="button" onClick={() => setQuantity((value) => value + 1)} aria-label="Increase quantity">+</button>
             </div>
-            <button type="button" className="shop-button detail-add" onClick={() => { addToCart(product.id, quantity); navigate('/cart') }}>
+            <button
+              type="button"
+              className="shop-button detail-add"
+              disabled={savedStateLoading}
+              onClick={async () => {
+                if (await addToCart(product.id, quantity)) navigate('/cart')
+              }}
+            >
               Add to bag · {formatPrice(product.price * quantity)}
             </button>
-            <button type="button" className={`detail-save${saved ? ' is-saved' : ''}`} onClick={() => toggleWishlist(product.id)} aria-pressed={saved}>
+            <button
+              type="button"
+              className={`detail-save${saved ? ' is-saved' : ''}`}
+              disabled={savedStateLoading}
+              onClick={() => toggleWishlist(product.id)}
+              aria-pressed={saved}
+            >
               {saved ? '♥ Saved' : '♡ Save'}
             </button>
           </div>

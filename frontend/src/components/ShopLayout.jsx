@@ -10,7 +10,7 @@ export function ShopLayout() {
   const [query, setQuery] = useState('')
   const [logoutError, setLogoutError] = useState('')
   const navigate = useNavigate()
-  const { cartCount, wishlistItems, productCategories } = useStore()
+  const { cartCount, wishlistItems, productCategories, storeError, clearStoreError } = useStore()
   const { isAuthenticated, logout } = useAuth()
   const categories = getCategoryOptions(productCategories).slice(0, 4)
 
@@ -54,6 +54,7 @@ export function ShopLayout() {
             {isAuthenticated
               ? <button type="button" className="shop-account-button" onClick={handleLogout}>Log out</button>
               : <Link to="/login" aria-label="Sign in">Sign in</Link>}
+            {isAuthenticated && <Link to="/orders" className="shop-account-button">Orders</Link>}
             <Link to="/wishlist" className="shop-icon-link" aria-label={`Wishlist, ${wishlistItems.length} items`}>
               ♡ <span className="shop-action-count">{wishlistItems.length}</span>
             </Link>
@@ -72,6 +73,11 @@ export function ShopLayout() {
         </nav>
       </header>
       {logoutError && <p className="shop-logout-error" role="status">{logoutError}</p>}
+      {storeError && (
+        <p className="shop-logout-error" role="alert">
+          {storeError} <button type="button" onClick={clearStoreError}>Dismiss</button>
+        </p>
+      )}
       <main className="shop-main"><Outlet /></main>
       <footer className="shop-footer">
         <Link to="/" className="shop-footer-brand">shophub.</Link>

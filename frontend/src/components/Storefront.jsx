@@ -35,7 +35,7 @@ export function ProductImage({ product, alt = '', className = '' }) {
 }
 
 export function ProductCard({ product }) {
-  const { addToCart, isWishlisted, toggleWishlist } = useStore()
+  const { addToCart, isWishlisted, toggleWishlist, savedStateLoading } = useStore()
   const saved = isWishlisted(product.id)
   const productName = getProductName(product)
 
@@ -49,6 +49,7 @@ export function ProductCard({ product }) {
         <button
           type="button"
           className={`wishlist-button${saved ? ' is-saved' : ''}`}
+          disabled={savedStateLoading}
           onClick={() => toggleWishlist(product.id)}
           aria-label={saved ? `Remove ${productName} from wishlist` : `Add ${productName} to wishlist`}
           aria-pressed={saved}
@@ -67,7 +68,14 @@ export function ProductCard({ product }) {
             {Number.isFinite(product.rating) ? <>★ {product.rating.toFixed(1)}</> : 'No rating'}
             <span> ({getProductReviewCount(product)})</span>
           </span>
-          <button type="button" className="add-quick" onClick={() => addToCart(product.id)}>+ Add</button>
+          <button
+            type="button"
+            className="add-quick"
+            disabled={savedStateLoading}
+            onClick={() => addToCart(product.id)}
+          >
+            + Add
+          </button>
         </div>
       </div>
     </article>

@@ -11,6 +11,7 @@ import { authApi } from '../api/axios'
 import {
   setAccessToken,
   clearAccessToken,
+  getAccessTokenSubject,
 } from '../api/tokenstore'
 
 const AuthContext = createContext(null)
@@ -35,13 +36,16 @@ export function AuthProvider({ children }) {
             throw new Error('Access token missing')
           }
 
+          const userId = getAccessTokenSubject(token)
           setAccessToken(token)
+          setUser({ id: userId })
           setIsAuthenticated(true)
 
           return true
         })
         .catch(() => {
           clearAccessToken()
+          setUser(null)
           setIsAuthenticated(false)
 
           return false
@@ -75,7 +79,9 @@ export function AuthProvider({ children }) {
     throw new Error('Access token missing from login response')
   }
 
+  const userId = getAccessTokenSubject(token)
   setAccessToken(token)
+  setUser({ id: userId })
   setIsAuthenticated(true)
 
   return response.data

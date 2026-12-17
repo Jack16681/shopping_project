@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import api from '../api/axios'
+import { useAuth } from './AuthContext'
 import { getApiErrorMessage } from '../data/products'
 
 const StoreContext = createContext(null)
@@ -26,7 +27,21 @@ const readStoredValue = (key, fallback, isValid) => {
   return fallback
 }
 
+const getSavedCollection = async (url, notFoundMessage) => {
+  try {
+    const { data } = await api.get(url)
+    return data
+  } catch (error) {
+    if (error.response?.status === 400 && error.response.data === notFoundMessage) {
+      return []
+    }
+    throw error
+  }
+}
+
 export function StoreProvider({ children }) {
+  const { user, isAuthenticated } = useAuth()
+  const userId = isAuthenticated ? user?.id : null
   const [products, setProducts] = useState([])
   const [initialProducts, setInitialProducts] = useState([])
   const [productCategories, setProductCategories] = useState([])
@@ -37,6 +52,10 @@ export function StoreProvider({ children }) {
   const [refreshKey, setRefreshKey] = useState(0)
   const [savedProductFailures, setSavedProductFailures] = useState({})
   const [savedProductsRetryKey, setSavedProductsRetryKey] = useState(0)
+  const [savedStateRetryKey, setSavedStateRetryKey] = useState(0)
+  const [savedStateLoading, setSavedStateLoading] = useState(false)
+  const [savedStateError, setSavedStateError] = useState('')
+  const [storeError, setStoreError] = useState('')
   const attemptedSavedProductIds = useRef(new Set())
   const browseMetadataCache = useRef(new Map())
   const facetsCache = useRef({ loaded: false, loading: true, categories: [], brands: [] })
@@ -64,11 +83,14 @@ export function StoreProvider({ children }) {
     [cachedProductIds, savedProductIds],
   )
   const savedProductFailureIds = missingSavedProductIds.filter((id) => savedProductFailures[id])
-  const savedProductsError = savedProductFailureIds.length
-    ? `Unable to load ${savedProductFailureIds.length} saved product${savedProductFailureIds.length === 1 ? '' : 's'}: ${savedProductFailures[savedProductFailureIds[0]]}`
-    : ''
-  const savedProductsLoading = !productsLoading && !productsError
-    && missingSavedProductIds.some((id) => !savedProductFailures[id])
+  const savedProductsError = [
+    savedStateError,
+    savedProductFailureIds.length
+      ? `Unable to load ${savedProductFailureIds.length} saved product${savedProductFailureIds.length === 1 ? '' : 's'}: ${savedProductFailures[savedProductFailureIds[0]]}`
+      : '',
+  ].filter(Boolean).join(' ')
+  const savedProductsLoading = savedStateLoading || (!productsLoading && !productsError
+    && missingSavedProductIds.some((id) => !savedProductFailures[id]))
 
   const cacheProduct = useCallback((product) => {
     setProducts((current) => {
@@ -181,6 +203,62 @@ export function StoreProvider({ children }) {
   }, [cacheProducts, fetchProductPage, refreshKey])
 
   useEffect(() => {
+    let active = true
+
+    if (!userId) {
+      setCart(readStoredValue(
+        CART_STORAGE_KEY,
+        {},
+        (value) => value && typeof value === 'object' && !Array.isArray(value)
+          && Object.entries(value).every(([id, quantity]) => id.length > 0
+            && Number.isSafeInteger(quantity) && quantity > 0),
+      ))
+      setWishlist(readStoredValue(
+        WISHLIST_STORAGE_KEY,
+        [],
+        (value) => Array.isArray(value)
+          && new Set(value).size === value.length
+          && value.every((id) => typeof id === 'string' && id.length > 0),
+      ))
+      setSavedStateLoading(false)
+      setSavedStateError('')
+      return () => { active = false }
+    }
+
+    setCart({})
+    setWishlist([])
+    setSavedStateLoading(true)
+    setSavedStateError('')
+
+    const encodedUserId = encodeURIComponent(userId)
+    Promise.all([
+      getSavedCollection(`/v1/cart/get/${encodedUserId}`, 'Cart not found'),
+      getSavedCollection(`/v1/wishlist/get/${encodedUserId}`, 'Wishlist not found'),
+    ]).then(([cartData, wishlistData]) => {
+      if (!Array.isArray(cartData) || !cartData.every((item) =>
+        item && typeof item.productId === 'string' && item.productId
+        && Number.isSafeInteger(item.quantity) && item.quantity > 0)) {
+        throw new Error('The cart endpoint returned an unexpected response.')
+      }
+      if (!Array.isArray(wishlistData) || !wishlistData.every((id) =>
+        typeof id === 'string' && id.length > 0)) {
+        throw new Error('The wishlist endpoint returned an unexpected response.')
+      }
+
+      if (active) {
+        setCart(Object.fromEntries(cartData.map(({ productId, quantity }) => [productId, quantity])))
+        setWishlist([...new Set(wishlistData)])
+      }
+    }).catch((error) => {
+      if (active) setSavedStateError(getApiErrorMessage(error))
+    }).finally(() => {
+      if (active) setSavedStateLoading(false)
+    })
+
+    return () => { active = false }
+  }, [savedStateRetryKey, userId])
+
+  useEffect(() => {
     if (productsLoading || productsError) return
     const requestedIds = missingSavedProductIds
       .filter((id) => !attemptedSavedProductIds.current.has(id))
@@ -226,52 +304,123 @@ export function StoreProvider({ children }) {
       return next
     })
     setSavedProductsRetryKey((key) => key + 1)
-  }, [missingSavedProductIds])
+    setSavedStateError('')
+    if (userId) setSavedStateRetryKey((key) => key + 1)
+  }, [missingSavedProductIds, userId])
 
   const saveCart = (nextCart) => {
     setCart(nextCart)
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextCart))
+    if (!userId) window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextCart))
   }
 
   const saveWishlist = (nextWishlist) => {
     setWishlist(nextWishlist)
-    window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(nextWishlist))
+    if (!userId) window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(nextWishlist))
   }
 
-  const addToCart = (productId, quantity = 1) => {
+  const addToCart = async (productId, quantity = 1) => {
     if (typeof productId !== 'string' || !productId) throw new Error('A product ID is required')
     if (!Number.isSafeInteger(quantity) || quantity < 1) {
       throw new Error('Cart quantity must be a positive whole number')
     }
-    saveCart({ ...cart, [productId]: (cart[productId] || 0) + quantity })
+    if (!userId) {
+      saveCart({ ...cart, [productId]: (cart[productId] || 0) + quantity })
+      return true
+    }
+    if (savedStateLoading) {
+      setStoreError('Your account cart is still loading. Please try again shortly.')
+      return false
+    }
+    setStoreError('')
+    try {
+      await api.post('/v1/cart/add', {
+        userId,
+        items: { productId, quantity },
+      })
+      setCart((current) => ({ ...current, [productId]: (current[productId] || 0) + quantity }))
+      return true
+    } catch (error) {
+      setStoreError(getApiErrorMessage(error))
+      return false
+    }
   }
 
-  const updateCartQuantity = (productId, quantity) => {
+  const updateCartQuantity = async (productId, quantity) => {
     if (typeof productId !== 'string' || !productId) throw new Error('A product ID is required')
     if (!Number.isSafeInteger(quantity) || quantity < 0) {
       throw new Error('Cart quantity must be a non-negative whole number')
     }
+    if (userId && savedStateLoading) {
+      setStoreError('Your account cart is still loading. Please try again shortly.')
+      return false
+    }
     const nextCart = { ...cart }
     if (quantity === 0) delete nextCart[productId]
     else nextCart[productId] = quantity
-    saveCart(nextCart)
+    if (!userId) {
+      saveCart(nextCart)
+      return true
+    }
+    setStoreError('')
+    try {
+      await api.put(`/v1/cart/update/${encodeURIComponent(userId)}`, [{ productId, quantity }])
+      setCart(nextCart)
+      return true
+    } catch (error) {
+      setStoreError(getApiErrorMessage(error))
+      return false
+    }
   }
 
-  const removeFromCart = (productId) => {
-    const nextCart = { ...cart }
-    delete nextCart[productId]
-    saveCart(nextCart)
-  }
+  const removeFromCart = (productId) => updateCartQuantity(productId, 0)
 
-  const toggleWishlist = (productId) => {
+  const toggleWishlist = async (productId) => {
     if (typeof productId !== 'string' || !productId) throw new Error('A product ID is required')
-    const nextWishlist = wishlist.includes(productId)
-      ? wishlist.filter((id) => id !== productId)
-      : [...wishlist, productId]
-    saveWishlist(nextWishlist)
+    if (userId && savedStateLoading) {
+      setStoreError('Your account wishlist is still loading. Please try again shortly.')
+      return
+    }
+    const removing = wishlist.includes(productId)
+    if (!userId) {
+      const nextWishlist = removing
+        ? wishlist.filter((id) => id !== productId)
+        : [...wishlist, productId]
+      saveWishlist(nextWishlist)
+      return
+    }
+    setStoreError('')
+    try {
+      if (removing) {
+        await api.delete(`/v1/wishlist/delete/${encodeURIComponent(userId)}`, {
+          data: [productId],
+        })
+        setWishlist((current) => current.filter((id) => id !== productId))
+      } else {
+        await api.post('/v1/wishlist/add', { userId, productId })
+        setWishlist((current) => current.includes(productId) ? current : [...current, productId])
+      }
+    } catch (error) {
+      setStoreError(getApiErrorMessage(error))
+    }
   }
 
-  const clearCart = () => saveCart({})
+  const clearCart = async () => {
+    if (!userId) {
+      saveCart({})
+      return
+    }
+    if (savedStateLoading) {
+      setStoreError('Your account cart is still loading. Please try again shortly.')
+      return
+    }
+    setStoreError('')
+    try {
+      await api.delete(`/v1/cart/delete/${encodeURIComponent(userId)}`)
+      setCart({})
+    } catch (error) {
+      setStoreError(getApiErrorMessage(error))
+    }
+  }
 
   const placeOrder = (orderDetails) => {
     const order = {
@@ -284,7 +433,7 @@ export function StoreProvider({ children }) {
       placedAt: new Date().toISOString(),
     }
     setLastOrder(order)
-    clearCart()
+    void clearCart()
     return order
   }
 
@@ -318,6 +467,9 @@ export function StoreProvider({ children }) {
     productsError,
     savedProductsLoading,
     savedProductsError,
+    savedStateLoading,
+    storeError,
+    clearStoreError: () => setStoreError(''),
     totalItems,
     reloadProducts,
     retrySavedProducts,

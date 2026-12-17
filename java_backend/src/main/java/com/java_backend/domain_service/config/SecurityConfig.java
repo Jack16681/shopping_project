@@ -25,7 +25,16 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET,
-                    "/api/v1/products/**"
+                    "/api/v1/products/**",
+                    "/api/v1/cart/**",
+                    "/api/v1/wishlist/**",
+                    "/api/v1/orders/**"
+                ).permitAll()
+                .requestMatchers(HttpMethod.POST,
+                    "/api/v1/products/**",
+                    "/api/v1/cart/**",
+                    "/api/v1/wishlist/**",
+                    "/api/v1/orders/**"
                 ).permitAll()
                 .anyRequest().authenticated()
             )

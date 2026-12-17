@@ -1,4 +1,5 @@
 package com.java_backend.domain_service.model;
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -15,17 +16,17 @@ public class Product {
     private String description;
     private String category;
 
-    private Double price;
-    private Double discountPercentage;
-    private Double rating;
+    private BigDecimal price;
+    private BigDecimal discountPercentage;
+    private BigDecimal rating;
 
-    private Integer stock;
+    private BigDecimal stock;
     private List<String> tags;
 
     private String brand;
     private String sku;
 
-    private Double weight;
+    private BigDecimal weight;
     private Dimensions dimensions;
 
     private String warrantyInformation;
@@ -35,7 +36,7 @@ public class Product {
     private List<Review> reviews;
 
     private String returnPolicy;
-    private Integer minimumOrderQuantity;
+    private BigDecimal minimumOrderQuantity;
 
     private Meta meta;
 

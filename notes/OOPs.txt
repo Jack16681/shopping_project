@@ -1,0 +1,3 @@
+"OOP (Object-Oriented Programming) is a programming paradigm in which we organize our code around classes and objects. It allows us to represent real-world entities using objects that contain data (state) and methods (behaviour).
+
+We use OOP to make applications more modular, reusable, maintainable and easier to extend. Java uses OOP principles such as encapsulation, inheritance, polymorphism and abstraction to achieve these benefits."
