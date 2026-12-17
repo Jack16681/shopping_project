@@ -1,5 +1,6 @@
 package com.java_backend.domain_service.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -27,8 +28,8 @@ public class ProductController {
     @GetMapping ("/getall")
     public ResponseEntity<List<ProductResponse>> getAllProducts(@RequestParam(required = false) String category,
                                                                  @RequestParam(required = false) String brand,
-                                                                 @RequestParam(required = false) Double minPrice,
-                                                                 @RequestParam(required = false) Double maxPrice) {
+                                                                 @RequestParam(required = false) BigDecimal minPrice,
+                                                                 @RequestParam(required = false) BigDecimal maxPrice) {
         List<ProductResponse> products = productService.getAllProducts(category, brand, minPrice, maxPrice);
         return ResponseEntity.ok(products);
     }
@@ -37,8 +38,8 @@ public class ProductController {
     public ResponseEntity<?> browseProducts(
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String brand,
-            @RequestParam(required = false) Double minPrice,
-            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "featured") String sort,
             @RequestParam(defaultValue = "0") int page,
@@ -49,7 +50,7 @@ public class ProductController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("message", "Page must be non-negative and size must be between 1 and 60."));
         }
-        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice)>0) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", "minPrice cannot be greater than maxPrice."));
         }

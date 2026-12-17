@@ -135,6 +135,29 @@ a {
   text-align: center;
 }
 
+.order-history-list {
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+}
+
+.order-history-item {
+  padding: 1rem;
+  border: 1px solid rgba(84, 68, 51, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.order-history-item h4,
+.order-history-item p {
+  margin-bottom: 0.5rem;
+}
+
+.order-history-item ul {
+  margin-bottom: 0.75rem;
+  padding-left: 1.25rem;
+}
+
 .auth-title {
   font-size: 1.9rem;
   font-weight: 700;
